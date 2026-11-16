@@ -147,7 +147,7 @@ document.querySelectorAll('[data-project]').forEach(button => button.addEventLis
  year.parentElement.hidden=!year.textContent;
  document.querySelector('.project-detail-meta').classList.toggle('without-year',!year.textContent);
  document.querySelector('#dialog-category').textContent=p.category || card.querySelector('.project-category').firstChild.textContent.trim();
- const image = document.querySelector('#dialog-image'); image.src = `/assets/${p.image}.${p.extension || 'webp'}`; image.alt = p.name;
+ const image = document.querySelector('#dialog-image'); image.src = new URL(`assets/${p.image}.${p.extension || 'webp'}`, document.baseURI).href; image.alt = p.name;
  const subtitle=document.querySelector('#dialog-subtitle'); subtitle.textContent=p.subtitle || ''; subtitle.hidden=!p.subtitle;
  for(const field of ['area','scope']){
    const element=document.querySelector(`#dialog-${field}`);element.textContent=p[field] || '';element.parentElement.hidden=!p[field];
@@ -186,7 +186,7 @@ heroObserver.observe(document.querySelector('.hero'));
 const workHeading = document.querySelector('.work .section-heading h2');
 workHeading.innerHTML = '<span>SELECT</span><span class="pink" aria-hidden="true">✺</span><em>WORK</em>';
 const bentoVariants = [
-  ['.bento .tall', '/assets/universo-recicla.jpg']
+  ['.bento .tall', new URL('assets/universo-recicla.jpg', document.baseURI).href]
 ];
 bentoVariants.forEach(([selector,src]) => {
  const tile = document.querySelector(selector); const alternate = document.createElement('img');
