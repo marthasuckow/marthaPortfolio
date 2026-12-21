@@ -1,18 +1,18 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const intro = document.querySelector('.intro');
 const counter = document.querySelector('.intro-counter');
-let introFrame;
-function closeIntro() { cancelAnimationFrame(introFrame); intro.classList.add('hidden'); intro.inert = true; document.body.classList.remove('loading'); }
+let introFrame, introTimeout;
+function closeIntro() { cancelAnimationFrame(introFrame); clearTimeout(introTimeout); intro.classList.add('hidden'); intro.inert = true; document.body.classList.remove('loading'); }
 function playIntro() {
   if (reduced.matches) { closeIntro(); return; }
   intro.inert = false; intro.classList.remove('hidden'); document.body.classList.add('loading');
   const start = performance.now();
-  const tick = now => { const progress = Math.min(100, Math.floor((now - start) / 23)); counter.textContent = `${String(progress).padStart(2, '0')}%`; if (progress < 100) introFrame = requestAnimationFrame(tick); else setTimeout(closeIntro, 300); };
+  const tick = now => { const progress = Math.min(100, Math.floor((now - start) / 23)); counter.textContent = `${String(progress).padStart(2, '0')}%`; if (progress < 100) introFrame = requestAnimationFrame(tick); else introTimeout=setTimeout(closeIntro, 300); };
   introFrame = requestAnimationFrame(tick);
 }
 document.querySelector('.skip-intro').addEventListener('click', closeIntro);
 document.querySelector('#replay').addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'instant' }); playIntro(); });
-playIntro();
+try { if(sessionStorage.getItem('portfolio-intro-seen')) closeIntro(); else {sessionStorage.setItem('portfolio-intro-seen','1');playIntro();} } catch {playIntro();}
 const toggle = document.querySelector('.menu-toggle'); const nav = document.querySelector('nav');
 function closeMenu() { toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label','Abrir menu'); nav.classList.remove('open'); }
 toggle.addEventListener('click', () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu'); nav.classList.toggle('open', open); });
@@ -31,23 +31,201 @@ if (matchMedia('(pointer:fine)').matches && !reduced.matches) {
   document.documentElement.addEventListener('pointerleave', () => cursor.style.opacity = '0');
 }
 const projects = [
-  {name:'Universo Recicla',image:'universo-recicla',extension:'jpg',client:'Vivo',year:null,category:'IDENTIDADE VISUAL',overviewTitle:'Overview',reference:false,description:[
-    'Universo Recicla é a identidade visual criada para orientar o desenvolvimento de materiais de treinamento sobre reciclagem para a equipe Comercial B2C da Vivo.',
-    'O conceito propõe uma exploração espacial em que cada planeta dá acesso a uma seção do conteúdo. Naves, astronautas e foguetes reaparecem ao longo das telas, dando continuidade à narrativa. O roxo conecta o projeto à marca Vivo, enquanto rosa, laranja e azul diferenciam as seções e destacam informações.',
-    'A identidade foi pensada como um sistema de elementos gráficos, ícones e layouts para aberturas, conteúdos, gráficos, vídeos e jogos, com uma linguagem visual reconhecível em todos esses formatos.'
-  ]},
-  {name:'Jogando Juntos',image:'jogando-juntos',extension:'jpg',client:'Vivo',year:null,category:'DESIGN DE BRINDES',overviewTitle:'Overview',reference:false,emphasis:'Jogando Juntos',description:[
-    'A ideia de Jogando Juntos era dar à equipe da Vivo algo que ela pudesse vestir como um time. A camisa é o ponto de partida do kit. O número 10 nas costas, as estrelas e a bola na rede trazem para o evento os códigos de um uniforme de futebol, com o roxo da Vivo como cor da equipe.',
-    'A partir da camisa, os brindes acompanham outros momentos do jogo. O meião completa o uniforme com um toque de laranja, a garrafa roxa com tampa verde remete à pausa para hidratação e os chinelos, com textura de gramado e tiras laranja, levam um pedaço do campo para depois do apito final.'
-  ]},
-  {name:'Comunicação imobiliária',image:'hacasa-int',extension:'jpg',client:'Hacasa e Rôgga',clientLabel:'CLIENTES',year:null,category:'IMPRESSO E MÍDIA EXTERIOR',subtitle:'Painel de fachada e folder para a Hacasa. Outdoor para o Belvedere Beachouse, da Rôgga.',overviewTitle:'Overview',reference:false,emphasis:['Hacasa','Belvedere Beachouse, da Rôgga'],description:[
-    'Quanto tempo o público tem para olhar? Essa diferença orienta as três peças reunidas neste case. No painel de fachada da Hacasa, a imagem do edifício divide espaço com folhas em verde profundo. O contraste entre a textura orgânica e as linhas da arquitetura cria um ponto de atenção na rua, enquanto a assinatura branca permite reconhecer a marca de passagem. No folder, essa mesma linguagem visual dá lugar a uma leitura mais próxima. A estrutura em três painéis distribui imagens dos ambientes, características do empreendimento e informações de contato.',
-    'No outdoor do Belvedere Beachouse, da Rôgga, a composição se concentra na leitura à distância. As torres ocupam o centro, o nome do empreendimento ganha espaço à esquerda e um bloco claro destaca a tipologia e a localização à beira-mar. A hierarquia permite captar o essencial em poucos segundos, com a arquitetura como ponto focal.'
-  ]},
-  {name:'Aprendendo Matemática',image:'seerj',extension:'png',client:'SEERJ',year:null,category:'DESIGN EDUCACIONAL · LANDING PAGES',overviewTitle:'Overview',reference:false,description:[
-    'O projeto parte de situações que os alunos conseguem visualizar antes de fazer as contas. Na página do 6º ano, uma bola de futebol e um bloco introduzem os sólidos geométricos, enquanto as fatias de pizza ajudam a entender frações. Na do 7º ano, o traçado de uma pista de Fórmula 1 dá contexto ao cálculo de perímetro, e os moldes de roupas mostram como a geometria plana se relaciona com formas tridimensionais.',
-    'As duas páginas compartilham uma linguagem visual que dá ritmo à leitura. Títulos em vermelho sinalizam novos assuntos, boxes azuis destacam conceitos para consulta e diagramas com medidas aproximam a explicação do exemplo.'
-  ]}
+  {
+    "name": "Universo Recicla",
+    "image": "universo-recicla",
+    "extension": "jpg",
+    "client": "Vivo",
+    "year": null,
+    "category": "IDENTIDADE VISUAL",
+    "area": "Educação corporativa · Comercial B2C",
+    "scope": "Conceito, sistema visual, layouts, ícones e desdobramentos",
+    "sections": [
+      [
+        "O desafio",
+        "Transformar um treinamento de reciclagem para a equipe Comercial B2C em uma experiência visual que desperte interesse e organize conteúdos já estudados."
+      ],
+      [
+        "A direção criativa",
+        "A exploração espacial funciona como metáfora para revisitar conhecimento: cada planeta representa uma seção, enquanto naves, astronautas e foguetes mantêm o fio narrativo. O roxo conecta a identidade à Vivo; rosa, azul e laranja sinalizam mudanças de conteúdo."
+      ],
+      [
+        "O sistema visual",
+        "A linguagem se desdobra em aberturas, gráficos, conteúdos, vídeos, jogos e ícones. A consistência dos elementos permite que formatos diferentes sejam reconhecidos como parte da mesma jornada."
+      ]
+    ]
+  },
+  {
+    "name": "Jogando Juntos",
+    "image": "jogando-juntos",
+    "extension": "jpg",
+    "client": "Vivo",
+    "year": null,
+    "category": "DESIGN DE BRINDES",
+    "area": "Eventos · Comunicação interna",
+    "scope": "Direção visual de camisa e kit de brindes",
+    "sections": [
+      [
+        "O desafio",
+        "Traduzir o conceito de equipe em brindes que funcionassem como parte de uma experiência coletiva, e não apenas como objetos isolados."
+      ],
+      [
+        "A direção criativa",
+        "Os códigos visuais do futebol — número 10, estrelas, bola na rede e textura de gramado — dão identidade ao conjunto. O roxo preserva o reconhecimento da Vivo, enquanto verde e laranja criam energia e contraste."
+      ],
+      [
+        "Os desdobramentos",
+        "Camisa, meião, garrafa e chinelos sustentam a mesma linguagem visual em aplicações e materiais diferentes. O resultado apresentado é um kit coeso, com narrativa e personalidade próprias."
+      ]
+    ]
+  },
+  {
+    "name": "Comunicação imobiliária",
+    "image": "hacasa-int",
+    "extension": "jpg",
+    "client": "Hacasa e Rôgga",
+    "clientLabel": "CLIENTES",
+    "year": null,
+    "category": "IMPRESSO E MÍDIA EXTERIOR",
+    "area": "Marketing imobiliário",
+    "scope": "Painel, folder e outdoor",
+    "sections": [
+      [
+        "O desafio",
+        "A comunicação imobiliária precisa funcionar tanto na leitura rápida da rua quanto na análise detalhada de um empreendimento. Cada suporte exige uma hierarquia diferente."
+      ],
+      [
+        "A direção criativa",
+        "Para a Hacasa, o verde profundo, as folhas e as linhas da arquitetura equilibram natureza e sofisticação. O folder organiza imagens, características e informações de contato em painéis de leitura progressiva."
+      ],
+      [
+        "Design para o contexto",
+        "No outdoor do Belvedere Beachouse, da Rôgga, a arquitetura é o ponto focal. Nome, localização e tipologia recebem hierarquia própria para facilitar a leitura à distância. As peças demonstram adaptação de linguagem a formatos e ambientes distintos."
+      ]
+    ]
+  },
+  {
+    "name": "Aprendendo Matemática",
+    "image": "seerj",
+    "extension": "png",
+    "client": "SEERJ",
+    "year": null,
+    "category": "DESIGN EDUCACIONAL · LANDING PAGES",
+    "area": "Educação básica · 6º e 7º ano",
+    "scope": "Duas landing pages, diagramas e composição visual",
+    "sections": [
+      [
+        "O desafio",
+        "Aproximar conceitos abstratos de matemática de situações reconhecíveis para estudantes do 6º e 7º ano."
+      ],
+      [
+        "A direção criativa",
+        "Futebol, pizza, automobilismo e moldes de roupa contextualizam conteúdos de sólidos geométricos, frações e perímetro. Ilustrações e diagramas conectam o conceito à aplicação prática."
+      ],
+      [
+        "A experiência de leitura",
+        "Uma hierarquia consistente de títulos, boxes de apoio e exemplos visuais orienta a navegação. A composição das duas páginas cria continuidade entre assuntos, sem exigir que o estudante interprete tudo de uma vez."
+      ]
+    ]
+  },
+  {
+    "name": "Campanhas de mídia paga",
+    "image": "centro-ads-case",
+    "extension": "webp",
+    "client": "Centro Europeu",
+    "year": null,
+    "category": "DIREÇÃO DE ARTE · ADS",
+    "area": "Marketing educacional · Performance",
+    "scope": "Criativos estáticos de campanha em formatos quadrado e vertical",
+    "sections": [
+      [
+        "O desafio",
+        "Comunicar a proposta de diferentes cursos do Centro Europeu com peças que precisam disputar atenção no feed, despertar interesse e conduzir à próxima ação."
+      ],
+      [
+        "A direção criativa",
+        "Para consultoria de imagem e hotelaria, a composição trabalha retratos, tipografia editorial e contraste para construir desejo e autoridade. Nas peças de vídeos com IA, a linguagem ganha intensidade por meio de iluminação, imagens tecnológicas e títulos condensados."
+      ],
+      [
+        "Design para conversão",
+        "Cada criativo organiza título, proposta e chamada para ação de acordo com o espaço disponível. A campanha demonstra versatilidade visual dentro da mesma marca e adaptação a diferentes públicos e formatos."
+      ]
+    ],
+    "links": [
+      [
+        "Ver projeto original no Behance",
+        "https://www.behance.net/gallery/242660809/Campanha-Trafego-Pago-Centro-Europeu"
+      ]
+    ]
+  },
+  {
+    "name": "Plano de carreira",
+    "image": "centro-ebook-case",
+    "extension": "webp",
+    "client": "Centro Europeu",
+    "year": null,
+    "category": "DESIGN EDITORIAL · E-BOOK",
+    "area": "Material informativo · Consultoria de imagem",
+    "scope": "Projeto visual, capa e diagramação editorial",
+    "sections": [
+      [
+        "O desafio",
+        "Transformar conteúdo sobre plano de carreira em um material consultável que organize a informação e transmita profissionalismo."
+      ],
+      [
+        "A direção criativa",
+        "O contraste entre tipografia serifada, imagens monocromáticas, tons rosados e áreas escuras cria uma identidade ligada ao universo de consultoria de imagem. O sumário e os blocos de conteúdo estabelecem uma ordem clara de leitura."
+      ],
+      [
+        "O material",
+        "A capa e as páginas internas são apresentadas em mockups para demonstrar o equilíbrio entre estética editorial, legibilidade e consistência visual."
+      ]
+    ],
+    "links": [
+      [
+        "Ver projeto original no Behance",
+        "https://www.behance.net/gallery/242658999/E-bookInformativo-Centro-Europeu"
+      ]
+    ]
+  },
+  {
+    "name": "Poder da Fibra",
+    "image": "carol-cover",
+    "extension": "webp",
+    "client": "Carol Velten Nails",
+    "year": null,
+    "category": "LANDING PAGE · UI",
+    "area": "Marketing digital · Formação profissional",
+    "scope": "Layouts de landing page em desktop e mobile",
+    "sections": [
+      [
+        "O desafio",
+        "Organizar uma página de lançamento para apresentar uma formação profissional voltada ao mercado de unhas, explicar a oferta e conduzir o visitante à inscrição."
+      ],
+      [
+        "A direção criativa",
+        "A identidade combina fundo escuro, detalhes dourados, fotografias e títulos de alto contraste, com CTAs verdes que se destacam no percurso de leitura."
+      ],
+      [
+        "A experiência digital",
+        "As versões desktop e mobile adaptam a hierarquia, os blocos de informação, as imagens e os CTAs para cada formato. Os layouts mostram a articulação entre direção de arte, conteúdo comercial e experiência responsiva."
+      ]
+    ],
+    "links": [
+      [
+        "Visualizar layout desktop completo",
+        "assets/carol-desktop-full.webp"
+      ],
+      [
+        "Visualizar layout mobile completo",
+        "assets/carol-mobile-full.webp"
+      ],
+      [
+        "Ver projeto original no Behance",
+        "https://www.behance.net/gallery/175353159/Landing-Page-Carol-Velten-Nails"
+      ]
+    ]
+  }
 ];
 const dialog = document.querySelector('#project-dialog'); let opener;
 // Native scrolling keeps touch, trackpad and keyboard navigation in sync.
@@ -153,18 +331,19 @@ document.querySelectorAll('[data-project]').forEach(button => button.addEventLis
    const element=document.querySelector(`#dialog-${field}`);element.textContent=p[field] || '';element.parentElement.hidden=!p[field];
  }
  document.querySelector('.project-detail-scope').hidden=!p.area && !p.scope;
- document.querySelector('#dialog-overview-title').textContent=p.overviewTitle || 'VISÃO GERAL';
- const paragraphs=(Array.isArray(p.description)?p.description:[p.description]).map(text=>{
-   const paragraph=document.createElement('p');
-   const emphasis=(Array.isArray(p.emphasis)?p.emphasis:[p.emphasis]).find(term=>term && text.includes(term));
-   if(emphasis){
-     const position=text.indexOf(emphasis);const strong=document.createElement('strong');strong.textContent=emphasis;
-     paragraph.append(text.slice(0,position),strong,text.slice(position+emphasis.length));
-   }else paragraph.textContent=text;
-   return paragraph;
+ document.querySelector('#dialog-overview-title').textContent='ESTUDO DE CASO';
+ const sections=p.sections.map(([title,text])=>{
+   const section=document.createElement('section'); section.className='case-section';
+   const heading=document.createElement('h4'); heading.textContent=title;
+   const paragraph=document.createElement('p'); paragraph.textContent=text;
+   section.append(heading,paragraph); return section;
  });
- document.querySelector('#dialog-description').replaceChildren(...paragraphs);
- document.querySelector('.project-detail-credit').hidden=p.reference===false;
+ document.querySelector('#dialog-description').replaceChildren(...sections);
+ const extra=document.querySelector('#dialog-extra'); extra.replaceChildren(); extra.hidden=!p.links?.length;
+ for(const [label,href] of p.links || []) {
+   const link=document.createElement('a'); link.href=new URL(href,document.baseURI).href;
+   link.textContent=label+' ↗'; link.target='_blank';link.rel='noopener noreferrer';extra.append(link);
+ }
  dialog.showModal(); document.body.style.overflow = 'hidden';
  dialog.scrollTop=0; document.querySelector('.project-detail-body').scrollTop=0;
 }));
@@ -172,7 +351,7 @@ document.querySelector('.close-dialog').addEventListener('click', () => dialog.c
 dialog.addEventListener('click', e => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close(); } });
 dialog.addEventListener('close', () => {document.body.style.overflow = '';opener?.focus();});
 const observer = new IntersectionObserver(entries => entries.forEach(entry => { if(entry.isIntersecting) nav.querySelectorAll('a').forEach(a => a.classList.toggle('active', a.hash === `#${entry.target.id}`)); }), {rootMargin:'-20% 0px -50% 0px'});
-document.querySelectorAll('#work,#playground,#about').forEach(section => { if(!section.hidden) observer.observe(section); });
+document.querySelectorAll('#work,#playground,#about,#contact').forEach(section => { if(!section.hidden) observer.observe(section); });
 document.querySelector('#year').textContent = new Date().getFullYear();
 function updateClock(){document.querySelector('#clock').textContent = `${new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}).format(new Date())} BRT / GMT−3`;}
 updateClock();setInterval(updateClock,60000);
@@ -184,7 +363,7 @@ const heroObserver = new IntersectionObserver(([entry]) => {
 heroObserver.observe(document.querySelector('.hero'));
 
 const workHeading = document.querySelector('.work .section-heading h2');
-workHeading.innerHTML = '<span>SELECT</span><span class="pink" aria-hidden="true">✺</span><em>WORK</em>';
+workHeading.innerHTML = '<span>SELECTED</span><span class="pink" aria-hidden="true">✺</span><em>WORK</em>';
 const bentoVariants = [
   ['.bento .tall', new URL('assets/universo-recicla.jpg', document.baseURI).href]
 ];
