@@ -150,12 +150,6 @@ const projects = [
         "Design para conversão",
         "Cada criativo organiza título, proposta e chamada para ação de acordo com o espaço disponível. A campanha demonstra versatilidade visual dentro da mesma marca e adaptação a diferentes públicos e formatos."
       ]
-    ],
-    "links": [
-      [
-        "Ver projeto original no Behance",
-        "https://www.behance.net/gallery/242660809/Campanha-Trafego-Pago-Centro-Europeu"
-      ]
     ]
   },
   {
@@ -179,12 +173,6 @@ const projects = [
       [
         "O material",
         "A capa e as páginas internas são apresentadas em mockups para demonstrar o equilíbrio entre estética editorial, legibilidade e consistência visual."
-      ]
-    ],
-    "links": [
-      [
-        "Ver projeto original no Behance",
-        "https://www.behance.net/gallery/242658999/E-bookInformativo-Centro-Europeu"
       ]
     ]
   },
@@ -219,10 +207,6 @@ const projects = [
       [
         "Visualizar layout mobile completo",
         "assets/carol-mobile-full.webp"
-      ],
-      [
-        "Ver projeto original no Behance",
-        "https://www.behance.net/gallery/175353159/Landing-Page-Carol-Velten-Nails"
       ]
     ]
   }
